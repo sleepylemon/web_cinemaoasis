@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import data from '../../data/cinema.json';
+export function getStaticPaths(){return ['en','th'].map(lang=>({params:{lang}}));}
+const lang=Astro.params.lang as 'en'|'th';
+const th=lang==='th';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const rows=data.movies.flatMap(m=>m.showtimes.map(s=>({...s,movie:m}))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const date=(s:string)=>new Intl.DateTimeFormat(th?'th-TH':'en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(s+'T00:00:00Z'));
+---
+<Layout lang={lang} title={th?'กำลังฉาย':'Now showing'}>
+<section class="hero"><p class="eyebrow">Independent cinema · Bangkok</p><h1>{th?'ยินดีต้อนรับสู่โลกภาพยนตร์':'Welcome to the movies.'}</h1><p class="muted">{th?'ปิดวันจันทร์และอังคาร':'Closed Monday – Tuesday'}</p></section>
+{data.demo&&<p class="notice">{th?'เว็บไซต์ต้นแบบ · ข้อมูลหนังและรอบฉายสมมติ':'Prototype · Illustrative films and showtimes, not actual screenings.'}</p>}
+<h2>{th?'กำลังฉาย':'Now showing'}</h2>
+<div class="grid">{data.movies.map(m=><article><a class="poster" href={base+'/'+lang+'/film/'+m.id+'/'}>{m.poster?<img src={m.poster} alt={m.title[lang]} loading="lazy"/>:<span>{m.title[lang]}</span>}</a><h3>{m.title[lang]}</h3><p class="muted">{m.director} · {m.duration} min</p><table><thead><tr><th>{th?'วันที่':'Date'}</th><th>{th?'เวลา':'Time'}</th></tr></thead><tbody>{m.showtimes.map(s=><tr><td>{date(s.date)}</td><td>{s.time}</td></tr>)}</tbody></table><a class="button" href={base+'/'+lang+'/film/'+m.id+'/'}>{th?'รายละเอียด':'Film details'} →</a></article>)}</div>
+<section id="schedule"><h2>{th?'ตารางรอบฉาย':'Screening schedule'}</h2><table><thead><tr><th>{th?'วันที่':'Date'}</th><th>{th?'เวลา':'Time'}</th><th>{th?'ภาพยนตร์':'Film'}</th></tr></thead><tbody>{rows.map(s=><tr><td>{date(s.date)}</td><td>{s.time}</td><td><a href={base+'/'+lang+'/film/'+s.movie.id+'/'}>{s.movie.title[lang]}</a></td></tr>)}</tbody></table></section>
+<section id="contact"><h2>{th?'ติดต่อและการเดินทาง':'Contact & location'}</h2><p>{th?'4 ซอยสุขุมวิท 43 เขตวัฒนา กรุงเทพฯ 10110':'4 Soi Sukhumvit 43, Watthana, Bangkok 10110, Thailand'}</p><p><a href="tel:+66961122601">+66 96 112 2601</a> · <a href="mailto:cinemaoasis.bk@gmail.com">cinemaoasis.bk@gmail.com</a></p><a class="button" href="https://www.google.com/maps/search/?api=1&query=Cinema+Oasis+Sukhumvit+43+Bangkok">{th?'เปิดแผนที่':'Open map'} →</a></section>
+</Layout>
