@@ -1,0 +1,51 @@
+{
+  "demo": true,
+  "movies": [
+    {
+      "id": "perfect-days",
+      "title": {
+        "en": "Perfect Days",
+        "th": "หยุดโลกเหงาไว้ตรงนี้"
+      },
+      "synopsis": {
+        "en": "A quiet story of everyday life in Tokyo.",
+        "th": "เรื่องราวความงดงามของชีวิตประจำวันในโตเกียว"
+      },
+      "director": "Wim Wenders",
+      "duration": 124,
+      "poster": "",
+      "trailer": "",
+      "showtimes": [
+        {
+          "date": "2026-12-18",
+          "time": "17:30"
+        },
+        {
+          "date": "2026-12-20",
+          "time": "13:00"
+        }
+      ]
+    },
+    {
+      "id": "past-lives",
+      "title": {
+        "en": "Past Lives",
+        "th": "ครั้งหนึ่ง...ซึ่งคิดถึงตลอดไป"
+      },
+      "synopsis": {
+        "en": "Two childhood friends reconnect years later.",
+        "th": "เพื่อนวัยเด็กสองคนกลับมาพบกันอีกครั้ง"
+      },
+      "director": "Celine Song",
+      "duration": 106,
+      "poster": "",
+      "trailer": "",
+      "showtimes": [
+        {
+          "date": "2026-12-19",
+          "time": "17:00"
+        }
+      ]
+    }
+  ]
+}
