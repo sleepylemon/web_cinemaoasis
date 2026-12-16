@@ -1,5 +1,27 @@
-# Cinema Oasis prototype
-Run npm install then npm run dev. The project uses Astro 5 and plain CSS.
-Demo screenings are fictional. Replace data before publishing as an official website.
-CMS: copy src/data/cinema.json into a Google Doc as plain JSON; disable smart quotes. Share the doc with anyone with the link as viewer (only public content). Set repository Settings > Secrets and variables > Actions > Variables > GOOGLE_DOC_ID to the ID from its edit URL. The build fetches the text export, validates it and fails on bad data; without a configured ID, it uses demo data. Poster and trailer are HTTPS URLs; empty strings are allowed. Dates are YYYY-MM-DD, times HH:mm in Bangkok time.
-Deployment: Settings > Pages > Source > GitHub Actions. Private repos require eligible plan. Run Actions > Deploy cinema website > Run workflow. Hourly scheduled refresh is best effort, not immediate. Website will be public in typical Pages configuration.
+# Cinema Oasis CMS
+Google Cloud project: cinema-oasis-v9fqb. Enable Drive API and share the Cinema Oasis root folder with the service account as Viewer. Set repository secret GOOGLE_CREDENTIALS (service account JSON) and variable CINEMA_ROOT_FOLDER_ID (root folder ID). Keep credentials private. Never store confidential materials inside the shared CMS.
+Run Actions > Test Google Drive Connection > Run workflow before deploying.
+## Drive structure
+01 - Film Library / any film folder / Film Information (Google Docs), poster.jpg, cover.jpg, optional Gallery folder. Images may be JPG, PNG, WebP, up to 15 MB each.
+Film Information must use these plain-text labels, each on a separate line:
+```
+Film ID: perfect-days-2023
+Title (EN): Perfect Days
+Title (TH): หยุดโลกเหงาไว้ตรงนี้
+Director: Wim Wenders
+Duration: 124
+Release Year: 2023
+Country: Japan
+Genre: Drama
+Language: Japanese
+Subtitles: Thai / English
+Trailer URL:
+Synopsis (TH): เรื่องย่อตัวอย่าง
+Synopsis (EN): Example synopsis.
+Publish: No
+```
+Change Publish to Yes only when all text and images are approved for public publication. Film ID must be unique lowercase letters, digits and hyphens. All supported images in Gallery will be published for approved films.
+02 - Screening Programs / Screening Schedule (Google Sheets). First tab headers: film_id,date,time,status. Use plain text YYYY-MM-DD and HH:mm (Bangkok), status scheduled or cancelled. Only scheduled rows imported. No sheet means no screenings. 03 - Website Content and 04 - Branding are reserved for future integration; connection test checks their accessibility if present.
+## Build and deploy
+npm install; npm run dev uses local sample data. npm run build syncs when credentials are present. Production GitHub Actions requires both settings and fails rather than deploying demo data when authentication or schema fails.
+Settings > Pages > Source > GitHub Actions. Run Deploy cinema website workflow; scheduled refresh is hourly on a best-effort basis. Website assets and approved content become public; no private credentials are included in the build.
