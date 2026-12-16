@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import data from '../data/cinema.json';
+const branding=(data as {branding?: {logo?: string}}).branding;
 const {lang='en',title='Cinema Oasis',alternate}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const home=base+'/'+lang+'/';
@@ -8,6 +10,6 @@ const navItems=[{href:home,label:th?'กำลังฉาย':'Now showing'},{h
 const normalize=(s:string)=>s.replace(/\/$/,'');
 ---
 <!doctype html><html lang={lang}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{title} | Cinema Oasis</title></head><body>
-<header><a class="brand" href={home} aria-label="Cinema Oasis"><span class="brand-th" lang="th">ซีเนม่าโอเอซิส</span><span class="brand-en">CINEMA OASIS</span></a><nav aria-label="Main">{navItems.map(item=><a href={item.href} aria-current={normalize(Astro.url.pathname)===normalize(item.href)?'page':undefined}>{item.label}</a>)}<a href={home+'#contact'}>{th?'ติดต่อ':'Contact'}</a><a class="language" href={alternate||base+'/'+(th?'en':'th')+'/'}>{th?'EN':'ไทย'}</a></nav></header>
+<header><a class="brand" href={home} aria-label="Cinema Oasis">{branding?.logo?<img class="brand-logo" src={base+'/'+branding.logo} alt="Cinema Oasis — ซีเนม่าโอเอซิส" decoding="async"/>:<><span class="brand-th" lang="th">ซีเนม่าโอเอซิส</span><span class="brand-en">CINEMA OASIS</span></>}</a><nav aria-label="Main">{navItems.map(item=><a href={item.href} aria-current={normalize(Astro.url.pathname)===normalize(item.href)?'page':undefined}>{item.label}</a>)}<a href={home+'#contact'}>{th?'ติดต่อ':'Contact'}</a><a class="language" href={alternate||base+'/'+(th?'en':'th')+'/'}>{th?'EN':'ไทย'}</a></nav></header>
 <main><slot/></main>
 <footer><span>CINEMA OASIS · Website prototype</span><span>Bangkok, Thailand</span></footer></body></html>
