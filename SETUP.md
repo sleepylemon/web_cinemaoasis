@@ -21,7 +21,7 @@ Synopsis (EN): Example synopsis.
 Publish: No
 ```
 Change Publish to Yes only when all text and images are approved for public publication. Film ID must be unique lowercase letters, digits and hyphens. All supported images in Gallery will be published for approved films.
-02 - Screening Programs / Screening Schedule (Google Sheets). First tab headers: film_id,date,time,status. Use plain text YYYY-MM-DD and HH:mm (Bangkok), status scheduled or cancelled. Only scheduled rows imported. No sheet means no screenings. 03 - Website Content and 04 - Branding are reserved for future integration; connection test checks their accessibility if present.
+02 - Screening Programs / Screening Schedule (Google Sheets). First tab headers: film_id,date,time,status. Use plain text YYYY-MM-DD and HH:mm (Bangkok), status scheduled or cancelled. Only scheduled rows imported. No sheet means no screenings. 03 - Website Content is reserved for future integration. 04 - Branding / logo.png is downloaded at build time and displayed in the shared header. Use an approved PNG up to 15 MB; the header falls back to text if absent. The logo becomes public after deployment.
 ## Build and deploy
 npm install; npm run dev uses local sample data. npm run build syncs when credentials are present. Production GitHub Actions requires both settings and fails rather than deploying demo data when authentication or schema fails.
 Settings > Pages > Source > GitHub Actions. Run Deploy cinema website workflow; scheduled refresh is hourly on a best-effort basis. Website assets and approved content become public; no private credentials are included in the build.
