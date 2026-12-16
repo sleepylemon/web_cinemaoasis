@@ -18,16 +18,16 @@ function parse(text){
 for(const folder of (await drive.children(lib.id)).filter(f=>f.mimeType===FOLDER)){
  const files=await drive.children(folder.id);
  const doc=unique(files,'Film Information',DOC,false);
- if(!doc){console.log('[SKIP] Folder without Film Information');continue;}
+ if(!doc){console.log('[SKIP] '+JSON.stringify(folder.name)+': missing Film Information Google Doc');continue;}
  const f=parse(await drive.exportText(doc.id));
- if(f.publish?.trim().toLowerCase()!=='yes')continue;
+ if(f.publish?.trim().toLowerCase()!=='yes'){console.log('[SKIP] '+JSON.stringify(folder.name)+': Publish is not Yes');continue;}
  const id=f['film id']?.trim(),duration=Number(f.duration);
  if(!id||!/^[a-z0-9-]+$/.test(id)||ids.has(id))throw Error('Missing, invalid or duplicate Film ID');
- if(!f['title (en)']?.trim()||!f['title (th)']?.trim()||!f['synopsis (en)']?.trim()||!f['synopsis (th)']?.trim()||!f.director?.trim()||!Number.isInteger(duration)||duration<=0)throw Error('Missing required fields for '+id);
+ if(!f['title (en)']?.trim()||!f['title (th)']?.trim()||!f['synopsis (en)']?.trim()||!f['synopsis (th)']?.trim()||!Number.isInteger(duration)||duration<=0)throw Error('Missing required fields for '+id);
  const trailer=f['trailer url']?.trim()||'';
  if(trailer&&!/^https:\/\//i.test(trailer))throw Error('Trailer must use HTTPS');
  ids.add(id);
- const movie={id,title:{en:f['title (en)'].trim(),th:f['title (th)'].trim()},synopsis:{en:f['synopsis (en)'].trim(),th:f['synopsis (th)'].trim()},director:f.director.trim(),duration,year:f['release year']||'',country:f.country||'',genre:f.genre||'',language:f.language||'',subtitles:f.subtitles||'',poster:'',cover:'',gallery:[],trailer,showtimes:[]};
+ const movie={id,title:{en:f['title (en)'].trim(),th:f['title (th)'].trim()},synopsis:{en:f['synopsis (en)'].trim(),th:f['synopsis (th)'].trim()},director:f.director?.trim()||'',duration,year:f['release year']||'',country:f.country||'',genre:f.genre||'',language:f.language||'',subtitles:f.subtitles||'',poster:'',cover:'',gallery:[],trailer,showtimes:[]};
  const dest=new URL(id+'/',assets);
  async function save(file,name){
   const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.mimeType];
@@ -46,6 +46,7 @@ for(const folder of (await drive.children(lib.id)).filter(f=>f.mimeType===FOLDER
  const gallery=unique(files,'Gallery',FOLDER,false);
  if(gallery){let n=0;for(const image of (await drive.children(gallery.id)).filter(x=>['image/jpeg','image/png','image/webp'].includes(x.mimeType)).sort((a,b)=>a.name.localeCompare(b.name)))movie.gallery.push(await save(image,'gallery-'+(++n)));}
  movies.push(movie);
+ console.log('[OK] Imported film '+id);
 }
 function csv(text){
  const rows=[];let row=[],field='',quoted=false;
