@@ -3,6 +3,22 @@ import {connect,FOLDER,DOC,SHEET,unique} from './google-drive.mjs';
 const drive=await connect();
 const root=await drive.children(drive.root.id);
 const lib=unique(root,'01 - Film Library',FOLDER);
+const branding=unique(root,'04 - Branding',FOLDER,false);
+const brandAssets=new URL('../public/images/branding/',import.meta.url);
+await rm(brandAssets,{recursive:true,force:true});
+let logo='';
+if(branding){
+ const file=unique(await drive.children(branding.id),'logo.png',undefined,false);
+ if(file){
+  if(file.mimeType!=='image/png'||Number(file.size)>15*1024*1024)throw Error('Branding logo.png must be a PNG up to 15 MB');
+  const bytes=await drive.download(file.id);
+  if(bytes.length>15*1024*1024||bytes.length<8||bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('Invalid or oversized branding PNG');
+  await mkdir(brandAssets,{recursive:true});
+  await writeFile(new URL('logo.png',brandAssets),bytes);
+  logo='images/branding/logo.png';
+  console.log('[OK] Branding logo.png synced');
+ }else console.log('[OPTIONAL] Branding logo.png missing; using text wordmark');
+}
 const movies=[],ids=new Set();
 const assets=new URL('../public/images/films/',import.meta.url);
 await rm(assets,{recursive:true,force:true});
@@ -74,5 +90,5 @@ if(program){
  }
 }
 movies.sort((a,b)=>a.title.en.localeCompare(b.title.en));
-await writeFile(new URL('../src/data/cinema.json',import.meta.url),JSON.stringify({demo:false,movies},null,2));
+await writeFile(new URL('../src/data/cinema.json',import.meta.url),JSON.stringify({demo:false,movies,branding:{logo}},null,2));
 console.log('[OK] Synced '+movies.length+' published films; '+movies.reduce((n,m)=>n+m.showtimes.length,0)+' screenings');
