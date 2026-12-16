@@ -25,3 +25,6 @@ Change Publish to Yes only when all text and images are approved for public publ
 ## Build and deploy
 npm install; npm run dev uses local sample data. npm run build syncs when credentials are present. Production GitHub Actions requires both settings and fails rather than deploying demo data when authentication or schema fails.
 Settings > Pages > Source > GitHub Actions. Run Deploy cinema website workflow; scheduled refresh is hourly on a best-effort basis. Website assets and approved content become public; no private credentials are included in the build.
+
+## Website navigation
+Now Showing: /en/ or /th/. Film Library: /en/library/ or /th/library/. Screening Schedule: /en/schedule/ or /th/schedule/ (grouped by date, selectable day, Bangkok time). Director may be blank. Publish must explicitly be Yes. Sync logs identify skipped folders and imported film IDs.
