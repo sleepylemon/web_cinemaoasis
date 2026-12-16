@@ -4,8 +4,10 @@ const {lang='en',title='Cinema Oasis',alternate}=Astro.props;
 const base=import.meta.env.BASE_URL.replace(/\/$/,'');
 const home=base+'/'+lang+'/';
 const th=lang==='th';
+const navItems=[{href:home,label:th?'กำลังฉาย':'Now showing'},{href:home+'schedule/',label:th?'รอบฉาย':'Screening schedule'},{href:home+'library/',label:th?'คลังภาพยนตร์':'Film library'}];
+const normalize=(s:string)=>s.replace(/\/$/,'');
 ---
 <!doctype html><html lang={lang}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{title} | Cinema Oasis</title></head><body>
-<header><a class="brand" href={home}>CINEMA <span>OASIS</span></a><nav aria-label="Main"><a href={home}>{th?'กำลังฉาย':'Now showing'}</a><a href={home+'#schedule'}>{th?'รอบฉาย':'Schedule'}</a><a href={home+'#contact'}>{th?'ติดต่อ':'Contact'}</a><a class="language" href={alternate||base+'/'+(th?'en':'th')+'/'}>{th?'EN':'ไทย'}</a></nav></header>
+<header><a class="brand" href={home}>CINEMA <span>OASIS</span></a><nav aria-label="Main">{navItems.map(item=><a href={item.href} aria-current={normalize(Astro.url.pathname)===normalize(item.href)?'page':undefined}>{item.label}</a>)}<a href={home+'#contact'}>{th?'ติดต่อ':'Contact'}</a><a class="language" href={alternate||base+'/'+(th?'en':'th')+'/'}>{th?'EN':'ไทย'}</a></nav></header>
 <main><slot/></main>
 <footer><span>CINEMA OASIS · Website prototype</span><span>Bangkok, Thailand</span></footer></body></html>
