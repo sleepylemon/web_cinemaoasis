@@ -1,0 +1,37 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import data from '../../data/cinema.json';
+export function getStaticPaths(){return ['en','th'].map(lang=>({params:{lang}}));}
+const lang=Astro.params.lang as 'en'|'th';
+const th=lang==='th';
+const base=import.meta.env.BASE_URL.replace(/\/$/,'');
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const rows=data.movies.flatMap(m=>m.showtimes.map(s=>({...s,movie:m}))).filter(s=>s.date>=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const days=[...new Set(rows.map(s=>s.date))];
+const fmt=(s:string,options:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFormat(th?'th-TH':'en-GB',{...options,timeZone:'UTC'}).format(new Date(s+'T00:00:00Z'));
+---
+<Layout lang={lang} title={th?'ตารางรอบฉาย':'Screening schedule'} alternate={base+'/'+(th?'en':'th')+'/schedule/'}>
+<section class="hero"><p class="eyebrow">Cinema Oasis · Programme</p><h1>{th?'ตารางรอบฉาย':'Screening schedule'}</h1><p class="muted">{th?'เลือกรอบฉายตามวันที่สะดวก · เวลาไทย':'Find a screening by date · Bangkok time'}</p></section>
+{data.demo&&<p class="notice">{th?'รอบฉายสมมติ':'Illustrative screenings only'}</p>}
+{!days.length?<p class="muted">{th?'ยังไม่มีรอบฉายที่ประกาศ':'No announced screenings yet.'}</p>:<div data-schedule>
+<div class="date-strip" aria-label={th?'เลือกวันที่':'Choose date'}>{days.map((day,i)=><a class="date-card" href={'#day-'+day} data-day={day} aria-current={i===0?'date':undefined}><span>{fmt(day,{weekday:'short'})}</span><strong>{day.slice(8)}</strong><span>{fmt(day,{month:'short',year:'numeric'})}</span></a>)}</div>
+{days.map(day=><section id={'day-'+day} data-panel={day} class="day-panel"><h2>{fmt(day,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2>{rows.filter(s=>s.date===day).map(s=><article class="screening-row"><time datetime={s.date+'T'+s.time+':00+07:00'}>{s.time}</time><a class="screening-poster" href={base+'/'+lang+'/film/'+s.movie.id+'/'}>{s.movie.poster?<img src={s.movie.poster} alt="" loading="lazy"/>:<span>FILM</span>}</a><div><h3><a href={base+'/'+lang+'/film/'+s.movie.id+'/'}>{s.movie.title[lang]}</a></h3><p class="muted">{[s.movie.director,s.movie.duration+' min'].filter(Boolean).join(' · ')}</p><a href={base+'/'+lang+'/film/'+s.movie.id+'/'}>{th?'รายละเอียดภาพยนตร์':'Film details'} →</a></div></article>)}</section>)}
+</div>}
+</Layout>
+<script>
+const root=document.querySelector('[data-schedule]');
+if(root){
+ const links=Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-day]'));
+ const panels=Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+ function select(day:string){
+  if(!links.some(a=>a.dataset.day===day))return;
+  links.forEach(a=>{if(a.dataset.day===day)a.setAttribute('aria-current','date');else a.removeAttribute('aria-current');});
+  panels.forEach(p=>p.hidden=p.dataset.panel!==day);
+ }
+ const fromHash=()=>location.hash.startsWith('#day-')?location.hash.slice(5):'';
+ const initial=fromHash();
+ select(links.some(a=>a.dataset.day===initial)?initial:links[0].dataset.day!);
+ links.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();select(a.dataset.day!);history.replaceState(null,'',a.hash);}));
+ window.addEventListener('hashchange',()=>select(fromHash()));
+}
+</script>
