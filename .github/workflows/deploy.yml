@@ -21,9 +21,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm install
-      - run: npm run build
+      - name: Sync private Drive CMS
+        run: node scripts/sync-films.mjs
         env:
-          GOOGLE_DOC_ID: ${{ vars.GOOGLE_DOC_ID }}
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          CINEMA_ROOT_FOLDER_ID: ${{ vars.CINEMA_ROOT_FOLDER_ID }}
+      - run: npx astro build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
